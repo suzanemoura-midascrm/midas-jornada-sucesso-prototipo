@@ -389,10 +389,10 @@ function earnedStages(statuses: Statuses) {
 
 export default function App() {
   const [demo, setDemo] = useState<Demo>(() => alreadySeen() ? 'running' : 'first')
-  const [intro, setIntro] = useState(() => !alreadySeen())
-  const [statuses, setStatuses] = useState<Statuses>(() => fixture('running'))
+  const [intro, setIntro] = useState(() => demo === 'first')
+  const [statuses, setStatuses] = useState<Statuses>(() => fixture(demo))
   const [expanded, setExpanded] = useState(false)
-  const [selected, setSelected] = useState(1)
+  const [selected, setSelected] = useState(() => Math.max(0, currentStage(statuses)))
   const [page, setPage] = useState('dashboard')
   const [menuOpen, setMenuOpen] = useState(false)
   const [notice, setNotice] = useState<{ text: string } | null>(null)

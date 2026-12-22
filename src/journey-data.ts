@@ -89,7 +89,7 @@ export const guidance: Record<string, { benefit: string; steps: string[] }> = Ob
 export type Statuses = Partial<Record<string, MissionStatus>>
 export type Demo = 'first' | 'new' | 'partial' | 'running' | 'finished'
 export const demoOptions: { id: Demo; label: string }[] = [
-  { id: 'first', label: 'Primeiro acesso' },
+  { id: 'first', label: 'Primeiro acesso · 0%' },
   { id: 'new', label: 'Cliente novo · 0%' },
   { id: 'partial', label: 'Cliente existente · 18%' },
   { id: 'running', label: 'Em andamento · 38%' },
@@ -97,7 +97,7 @@ export const demoOptions: { id: Demo; label: string }[] = [
 ]
 
 export function fixture(demo: Demo): Statuses {
-  if (demo === 'new') return {}
+  if (demo === 'first' || demo === 'new') return {}
   if (demo === 'partial') return { branches: 'done', google: 'done', watermark: 'done', social: 'active' }
   if (demo === 'finished') return Object.fromEntries(missions.map((mission) => [mission.id, 'done']))
   return {
