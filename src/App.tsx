@@ -112,8 +112,10 @@ function MissionRow({ mission, status, recommended, chosen, select }: { mission:
   return <li className="border-b border-[#e1e6eb] last:border-b-0">
     <button type="button" onClick={select} aria-pressed={chosen} aria-controls="mission-guide" className={`grid min-h-[62px] w-full grid-cols-[minmax(0,1fr)_6.75rem_1rem] items-center gap-1.5 px-2.5 py-2 text-left text-ink focus-visible:-outline-offset-2 @max-[255px]/missions:grid-cols-[minmax(0,1fr)_1rem] sm:gap-2 sm:px-3 ${chosen ? 'bg-[#fff5e6] hover:bg-[#fff0da]' : 'bg-white hover:bg-[#f4f7f9]'}`}>
       <span className="flex min-w-0 items-center gap-2">
-        <span className={`grid size-4 shrink-0 place-items-center rounded-full border ${status === 'done' ? 'border-success bg-success text-white' : status === 'active' ? 'border-accent bg-[#fff0da] text-accent' : 'border-[#81909d] bg-[#a2aebb] text-ink'}`} aria-hidden="true">
-          {status === 'done' ? <Icon name="check" size={11} /> : status === 'active' ? <span className="size-1.5 rounded-full bg-amber-midas" /> : resolved(status) ? <span className="h-px w-1.5 bg-current" /> : null}
+        <span className={`grid size-4 shrink-0 place-items-center rounded-full border ${status === 'done' ? 'border-success bg-success text-white' : status === 'active' ? 'border-[#b75609] text-[#b75609]' : 'border-[#81909d] text-[#667583]'}`} aria-hidden="true">
+          {status === 'done' && <Icon name="check" size={11} />}
+          {status === 'active' && <span className="size-1.5 rounded-full bg-current" />}
+          {(status === 'skipped' || status === 'na') && <span className={`h-px w-2 rounded-full bg-current ${status === 'na' ? '-rotate-45' : ''}`} />}
         </span>
         <span className={`min-w-0 wrap-break-word leading-tight ${chosen ? 'font-bold' : 'font-medium'}`}>
           {mission.name}
