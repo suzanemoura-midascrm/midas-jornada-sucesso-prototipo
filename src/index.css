@@ -15,6 +15,7 @@
 
 @layer base {
   html {
+    scrollbar-gutter: stable;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -48,4 +49,17 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+@keyframes journey-award {
+  from { transform: scale(.8) rotate(-10deg); }
+  70% { transform: scale(1.08) rotate(4deg); }
+  to { transform: scale(1) rotate(0); }
+}
+
+@keyframes journey-confetti {
+  0% { opacity: 0; transform: translateY(-10px) rotate(0); }
+  14% { opacity: 1; }
+  68% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), var(--fall)) rotate(var(--spin)); }
 }

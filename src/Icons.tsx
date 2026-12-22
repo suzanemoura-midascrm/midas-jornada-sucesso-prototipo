@@ -1,5 +1,6 @@
 const paths = {
   trophy: 'M8 21h8m-4-4v4M7 4h10v8a5 5 0 0 1-10 0V4ZM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4',
+  medal: 'm8 12-4-9h5l3 6 3-6h5l-4 9m2 4a6 6 0 1 1-12 0 6 6 0 0 1 12 0Zm-8 0 1.5 1.5 2.5-3',
   chevron: 'm6 9 6 6 6-6',
   right: 'm9 6 6 6-6 6',
   arrow: 'M4 12h15m-6-6 6 6-6 6',
