@@ -126,21 +126,29 @@ function MissionRow({ mission, status, recommended, chosen, select }: { mission:
   </li>
 }
 
+const guideTones = {
+  success: { panel: 'border-[#c4dfcb] bg-[#f1f8f2]', divider: 'border-[#c4dfcb]', label: 'text-success' },
+  progress: { panel: 'border-[#eadbc7] bg-[#fffbf5]', divider: 'border-[#eadbc7]', label: 'text-accent' },
+  neutral: { panel: 'border-[#e1e6eb] bg-[#f7f9fb]', divider: 'border-[#e1e6eb]', label: 'text-muted' },
+}
+
 function MissionGuide({ mission, status, recommended, actions }: { mission?: Mission; status: MissionStatus; recommended: boolean; actions: MissionActions }) {
   const action = mission && missionAction(mission, status, actions)
   const details = mission && guidance[mission.id]
-  return <aside id="mission-guide" aria-labelledby="mission-guide-title" className="min-w-0 rounded-xl border border-[#eadbc7] bg-[#fffbf5] p-4 sm:p-5">
+  const tone = !mission || status === 'done' ? 'success' : recommended || status === 'active' ? 'progress' : 'neutral'
+  const colors = guideTones[tone]
+  return <aside id="mission-guide" aria-labelledby="mission-guide-title" className={`min-w-0 rounded-xl border p-4 sm:p-5 ${colors.panel}`}>
     <div aria-live="polite">
-      <p className="flex items-center gap-2 font-bold text-accent"><Icon name={mission ? 'flag' : 'check'} size={17} />{mission ? recommended ? 'Próxima missão recomendada' : 'Orientação da missão' : 'Etapa finalizada'}</p>
-      <h4 id="mission-guide-title" className="mt-2 text-xl leading-tight font-bold text-ink">{mission?.name ?? 'Boas práticas em dia'}</h4>
+      <p className={`flex items-center gap-2 font-bold ${colors.label}`}><Icon name={!mission ? 'check' : tone === 'progress' ? 'flag' : 'info'} size={17} />{mission ? recommended ? 'Próxima missão recomendada' : 'Orientação da missão' : 'Etapa finalizada'}</p>
+      <h4 id="mission-guide-title" className={`mt-2 text-xl leading-tight font-bold ${mission ? 'text-ink' : 'text-navy'}`}>{mission?.name ?? 'Boas práticas em dia'}</h4>
       <p className="mt-2 leading-6 text-muted">{mission ? mission.benefit ?? details?.benefit : 'Selecione uma missão para rever as orientações desta etapa.'}</p>
       {mission && status === 'done' && <p className="mt-3 flex items-center gap-2 font-bold text-success"><Icon name="check" size={17} />Missão concluída</p>}
     </div>
-    {details && <div className="mt-4 border-t border-[#eadbc7] pt-3">
+    {details && <div className={`mt-4 border-t pt-3 ${colors.divider}`}>
       <p className="font-bold text-ink">O que fazer</p>
       <ul className="mt-1.5 list-disc space-y-1 pl-5 leading-5 text-muted">{details.steps.map((step) => <li key={step}>{step}</li>)}</ul>
     </div>}
-    {action ? <button type="button" className={`${mission?.demo ? primary : outline} mt-4`} onClick={action.run}>{mission?.demo ? 'Configurar agora' : action.label + ' missão'} <Icon name="arrow" size={17} /></button> : mission && !resolved(status) && <p className="mt-4 flex items-start gap-2 text-muted"><Icon name="info" size={16} className="mt-0.5 shrink-0" />A configuração desta missão não está disponível no protótipo.</p>}
+    {action ? <button type="button" className={`${mission?.demo && tone === 'progress' ? primary : outline} mt-4`} onClick={action.run}>{mission?.demo ? 'Configurar agora' : action.label + ' missão'} <Icon name="arrow" size={17} /></button> : mission && !resolved(status) && <p className="mt-4 flex items-start gap-2 text-muted"><Icon name="info" size={16} className="mt-0.5 shrink-0" />A configuração desta missão não está disponível no protótipo.</p>}
   </aside>
 }
 
@@ -160,10 +168,12 @@ function Journey({ statuses, expanded, selected, setSelected, toggle, award, dis
   const current = currentStage(statuses)
   const finished = current === -1
   const stage = stages[selected]
-  const [selection, setSelection] = useState<{ stage: number; mission: Mission } | null>(null)
+  const [selection, setSelection] = useState<{ stage: number; mission: Mission; stageFinished: boolean } | null>(null)
   const remaining = stage.missions.filter((mission) => !resolved(statuses[mission.id]))
+  const stageFinished = remaining.length === 0
+  if (selection && (selection.stage !== selected || selection.stageFinished !== stageFinished)) setSelection(null)
   const recommended = remaining.find((mission) => mission.demo) ?? remaining[0]
-  const focusedMission = selection?.stage === selected ? selection.mission : recommended
+  const focusedMission = selection?.mission ?? recommended
   const actions = { open, skip }
   function selectStage(index: number) {
     setSelection(null)
@@ -227,7 +237,7 @@ function Journey({ statuses, expanded, selected, setSelected, toggle, award, dis
         <div id="stage-details" role="tabpanel" aria-labelledby={`stage-${selected}`} tabIndex={0} className="mt-5 rounded focus-visible:outline-2 focus-visible:outline-ink">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3"><h3 className="text-xl font-bold text-ink">{stage.name}</h3><span className="text-muted">{stage.missions.filter((mission) => statuses[mission.id] === 'done').length} de {stage.missions.length} concluídas</span></div>
           <div className="grid items-start gap-3 @min-[735px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <ul className="@container/missions min-w-0 overflow-hidden rounded-lg border border-[#e1e6eb]">{stage.missions.map((mission) => <MissionRow key={mission.id} mission={mission} status={statuses[mission.id] ?? 'pending'} recommended={recommended?.id === mission.id} chosen={focusedMission?.id === mission.id} select={() => setSelection({ stage: selected, mission })} />)}</ul>
+            <ul className="@container/missions min-w-0 overflow-hidden rounded-lg border border-[#e1e6eb]">{stage.missions.map((mission) => <MissionRow key={mission.id} mission={mission} status={statuses[mission.id] ?? 'pending'} recommended={recommended?.id === mission.id} chosen={focusedMission?.id === mission.id} select={() => setSelection({ stage: selected, mission, stageFinished })} />)}</ul>
             <MissionGuide mission={focusedMission} status={(focusedMission && statuses[focusedMission.id]) ?? 'pending'} recommended={Boolean(recommended && focusedMission?.id === recommended.id)} actions={actions} />
           </div>
         </div>
