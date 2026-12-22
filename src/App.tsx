@@ -163,7 +163,7 @@ function StageCelebration({ award, next, continueTo }: { award: StageAward; next
   </div>
 }
 
-function Journey({ statuses, expanded, selected, setSelected, toggle, award, dismissAward, fromProgress, open, skip }: MissionActions & { statuses: Statuses; expanded: boolean; selected: number; setSelected: (index: number) => void; toggle: () => void; award: StageAward | null; dismissAward: () => void; fromProgress: number | null }) {
+function Journey({ statuses, expanded, selected, setSelected, toggle, award, dismissAward, fromProgress, open, skip, onControlFocus }: MissionActions & { statuses: Statuses; expanded: boolean; selected: number; setSelected: (index: number) => void; toggle: () => void; award: StageAward | null; dismissAward: () => void; fromProgress: number | null; onControlFocus: (target: HTMLElement) => void }) {
   const progress = progressOf(statuses)
   const current = currentStage(statuses)
   const finished = current === -1
@@ -180,7 +180,7 @@ function Journey({ statuses, expanded, selected, setSelected, toggle, award, dis
     setSelected(index)
   }
   return (
-    <section aria-labelledby="journey-title" className="@container me-[calc(var(--floating-control-inset)+var(--floating-control-size)+.75rem-var(--dashboard-inline-padding))] rounded-lg border border-[#c6cfd7] bg-white">
+    <section aria-labelledby="journey-title" onFocus={(event) => onControlFocus(event.target)} className="@container rounded-lg border border-[#c6cfd7] bg-white">
       <div className="relative grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-3 gap-y-3 px-4 py-4 @min-[525px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem] @min-[765px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem] @min-[765px]:gap-x-5 @min-[765px]:px-5">
         <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3.5 @min-[525px]:col-span-2 @min-[765px]:col-span-1">
           <span className={`grid size-12 shrink-0 place-items-center rounded-lg ${finished ? 'bg-[#eaf4ec] text-success' : 'bg-[#fff1dd] text-accent'}`}><Icon name="trophy" size={28} /></span>
@@ -430,6 +430,7 @@ export default function App() {
   const stageAwards = useRef(earnedStages(statuses))
   const journeyAwarded = useRef(progressOf(statuses) === 100)
   const heading = useRef<HTMLHeadingElement>(null)
+  const whatsapp = useRef<HTMLButtonElement>(null)
   const pendingFocus = useRef<'heading' | 'journey' | null>(null)
   const mission = missions.find((item) => item.id === page && item.demo)
   const goTo = (target: string, focus: 'heading' | 'journey' = 'heading') => {
@@ -542,6 +543,15 @@ export default function App() {
     backToJourney()
   }
 
+  function revealOverlappedControl(target: HTMLElement) {
+    if (!(target instanceof HTMLButtonElement) || !target.matches(':focus-visible') || !whatsapp.current) return
+    const control = target.getBoundingClientRect()
+    const floating = whatsapp.current.getBoundingClientRect()
+    if (control.right > floating.left && control.left < floating.right && control.bottom > floating.top && control.top < floating.bottom) {
+      window.scrollBy(0, control.bottom - floating.top + 12)
+    }
+  }
+
   const showReport = (report: string) => { setNotice(null); setAward(null); setFromProgress(null); goTo(report) }
   const title = mission?.name ?? (page === 'leads' ? 'Relatório de leads' : page === 'properties' ? 'Relatório de imóveis' : 'Dashboard')
   let content: ReactNode
@@ -552,7 +562,7 @@ export default function App() {
       {page === 'leads' ? <article className={`${panel} mt-3 bg-white`}><h2 className="text-xl font-bold text-ink">Lista detalhada</h2><p className="mt-3 text-muted">Nenhum lead no período. Os dados deste painel são fictícios.</p></article> : <PropertyIndicators report={() => note('Os totais acima representam o relatório simulado de imóveis.')} />}</>
   } else {
     content = <>
-      <Journey statuses={statuses} expanded={expanded} selected={selected} setSelected={setSelected} toggle={() => setExpanded(!expanded)} award={award} dismissAward={() => setAward(null)} fromProgress={fromProgress} open={openMission} skip={(id, next) => {
+      <Journey statuses={statuses} expanded={expanded} selected={selected} setSelected={setSelected} toggle={() => setExpanded(!expanded)} award={award} dismissAward={() => setAward(null)} fromProgress={fromProgress} onControlFocus={revealOverlappedControl} open={openMission} skip={(id, next) => {
         const updated = { ...statuses, [id]: next }
         updateJourney(updated, selected)
         note(`Links Rápidos: missão ${next === 'skipped' ? 'pulada' : 'retomada'}. Progresso: ${progressOf(updated)}%.`)
@@ -563,7 +573,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh [--floating-control-inset:1.5rem] [--floating-control-size:3.5rem] lg:grid lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]">
       {menuOpen && <button onClick={() => setMenuOpen(false)} type="button" aria-label="Fechar menu administrativo" className="fixed inset-0 z-20 bg-navy/45 lg:hidden" />}
       <Sidebar open={menuOpen} close={() => setMenuOpen(false)} navigate={navigate} page={page} />
       <div className="min-w-0">
@@ -578,7 +588,7 @@ export default function App() {
             <button type="button" onClick={() => note('Suzane — perfil demonstrativo.')} className="ml-1 flex min-h-11 items-center gap-1.5 rounded-md px-1 text-ink hover:bg-canvas sm:ml-2 sm:px-2" aria-label="Perfil de Suzane"><span className="grid size-8 place-items-center rounded-full border border-[#e9b580] text-accent"><Icon name="user" size={16} /></span><span className="hidden sm:inline">Suzane</span><Icon name="chevron" size={14} /></button>
           </div>
         </header>
-        <main className="px-(--dashboard-inline-padding) pt-6 pb-12 [--dashboard-inline-padding:1rem] sm:pt-8 sm:[--dashboard-inline-padding:1.5rem] xl:[--dashboard-inline-padding:1.75rem]">
+        <main className="px-4 pt-6 pb-12 sm:px-6 sm:pt-8 xl:px-7">
           <div className="mb-3 text-sm font-medium text-muted">{page === 'dashboard' ? 'Página Inicial' : 'Página Inicial / Dashboard'}</div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-1 sm:gap-2">
@@ -595,7 +605,7 @@ export default function App() {
           {content}
         </main>
       </div>
-      <button type="button" aria-label="WhatsApp" title="WhatsApp" onClick={() => { note('WhatsApp: atendimento externo desativado no protótipo.'); window.scrollTo(0, 0) }} className="fixed right-(--floating-control-inset) bottom-(--floating-control-inset) z-10 grid size-(--floating-control-size) place-items-center rounded-full bg-[#239e18] text-white shadow-[0_4px_12px_#0a231a39] hover:bg-[#198013]"><Icon name="whatsapp" size={26} /></button>
+      <button type="button" ref={whatsapp} aria-label="WhatsApp" title="WhatsApp" onClick={() => { note('WhatsApp: atendimento externo desativado no protótipo.'); window.scrollTo(0, 0) }} className="fixed right-6 bottom-6 z-10 grid size-14 place-items-center rounded-full bg-[#239e18] text-white shadow-[0_4px_12px_#0a231a39] hover:bg-[#198013]"><Icon name="whatsapp" size={26} /></button>
       <Intro open={intro} dismiss={dismiss} />
       <div className="fixed right-4 bottom-24 left-4 z-20 flex justify-end sm:left-auto sm:right-6">
         <div role="status" aria-live="polite">
