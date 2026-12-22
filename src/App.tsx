@@ -209,9 +209,12 @@ function Journey({ statuses, expanded, selected, setSelected, toggle, award, dis
               event.preventDefault()
               selectStage(next)
               document.getElementById(`stage-${next}`)?.focus()
-            }} className={`group relative flex min-h-12 items-center gap-2.5 rounded px-2 py-1 leading-tight focus-visible:-outline-offset-2 @min-[525px]:flex-col @min-[525px]:items-center ${done ? 'font-semibold text-success' : active ? 'font-extrabold text-accent' : 'font-medium text-muted'}`}>
-              <span className={`grid size-8 shrink-0 place-items-center rounded-full border-2 text-sm font-bold ${done ? 'border-success bg-success text-white' : active ? 'border-amber-midas bg-amber-midas text-[#291908]' : 'border-[#8b9aa8] bg-white text-muted'} ${selected === index ? 'outline-2 outline-ink outline-offset-2' : ''}`}>{done ? <Icon name="check" size={16} /> : index + 1}</span>
-              <span className={`grow text-left group-hover:underline @min-[525px]:grow-0 @min-[525px]:text-center ${selected === index ? 'underline decoration-2 underline-offset-4' : ''}`}>{item.name}</span>
+            }} className="relative flex min-h-12 items-center gap-2.5 rounded px-2 py-1 leading-tight text-navy focus-visible:-outline-offset-2 @min-[525px]:flex-col">
+              <span className={`grid size-8 shrink-0 place-items-center rounded-full border-2 text-sm font-bold ${done ? 'border-success bg-success text-white' : active ? 'border-amber-midas bg-amber-midas text-[#291908] shadow-[0_0_8px_4px_#ff951840]' : 'border-[#8b9aa8] bg-white text-muted'}`}>{done ? <Icon name="check" size={16} /> : index + 1}</span>
+              <span className="grid min-w-0 grow text-left @min-[525px]:grow-0 @min-[525px]:text-center">
+                <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-semibold">{item.name}</span>
+                <span className={`col-start-1 row-start-1 ${selected === index ? 'font-semibold' : 'font-normal'}`}>{item.name}</span>
+              </span>
               <span className="shrink-0 text-xs font-medium text-muted">até {item.limit}%</span>
             </button>
           })}
