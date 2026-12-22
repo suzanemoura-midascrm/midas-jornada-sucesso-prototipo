@@ -108,19 +108,21 @@ function missionAction(mission: Mission, status: MissionStatus, { open, skip }: 
   }
 }
 
-function MissionRow({ mission, status, recommend, chosen, select, actions }: { mission: Mission; status: MissionStatus; recommend: boolean; chosen: boolean; select: () => void; actions: MissionActions }) {
-  const action = missionAction(mission, status, actions)
-  return <li className={`grid min-h-14 grid-cols-[minmax(0,1fr)_5.25rem] items-center gap-x-2 border-b border-[#e1e6eb] px-2 py-1 last:border-b-0 @min-[390px]:grid-cols-[minmax(0,1fr)_7.25rem_5.25rem] ${chosen ? 'bg-[#fff8ee]' : ''}`}>
-    <button type="button" onClick={select} aria-pressed={chosen} aria-controls="mission-guide" className={`col-span-2 flex min-h-11 min-w-0 items-center gap-2.5 rounded py-1 text-left text-ink hover:underline @min-[390px]:col-span-1 ${chosen ? 'font-bold' : 'font-medium'}`}>
-      <span className={`grid size-5 shrink-0 place-items-center rounded-full border ${status === 'done' ? 'border-success bg-success text-white' : status === 'active' ? 'border-accent text-accent' : 'border-[#81909d] text-muted'}`} aria-hidden="true">
-        {status === 'done' ? <Icon name="check" size={13} /> : status === 'active' ? <span className="size-2 rounded-full bg-amber-midas" /> : resolved(status) ? <span className="h-px w-2 bg-current" /> : null}
+function MissionRow({ mission, status, recommended, chosen, select }: { mission: Mission; status: MissionStatus; recommended: boolean; chosen: boolean; select: () => void }) {
+  return <li className="border-b border-[#e1e6eb] last:border-b-0">
+    <button type="button" onClick={select} aria-pressed={chosen} aria-controls="mission-guide" className={`grid min-h-[62px] w-full grid-cols-[minmax(0,1fr)_6.75rem_1rem] items-center gap-1.5 px-2.5 py-2 text-left text-ink focus-visible:-outline-offset-2 sm:gap-2 sm:px-3 ${chosen ? 'bg-[#fff5e6] hover:bg-[#fff0da]' : 'bg-white hover:bg-[#f4f7f9]'}`}>
+      <span className="flex min-w-0 items-center gap-2">
+        <span className={`grid size-4 shrink-0 place-items-center rounded-full border ${status === 'done' ? 'border-success bg-success text-white' : status === 'active' ? 'border-accent bg-[#fff0da] text-accent' : 'border-[#81909d] bg-[#a2aebb] text-ink'}`} aria-hidden="true">
+          {status === 'done' ? <Icon name="check" size={11} /> : status === 'active' ? <span className="size-1.5 rounded-full bg-amber-midas" /> : resolved(status) ? <span className="h-px w-1.5 bg-current" /> : null}
+        </span>
+        <span className={`min-w-0 wrap-break-word leading-tight ${chosen ? 'font-bold' : 'font-medium'}`}>
+          {mission.name}
+          {chosen && recommended && mission.demo && <span className="mt-1 block text-xs font-semibold text-accent">Prioridade</span>}
+        </span>
       </span>
-      <span className="min-w-0 wrap-break-word">{mission.name}{recommend && mission.demo && <> <span className="inline-block rounded bg-[#fff0da] px-1.5 text-xs font-bold text-accent">Prioridade</span></>}</span>
+      <span className={`justify-self-end whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold ${statusClasses[status]}`}>{statusLabels[status]}</span>
+      <Icon name="right" size={15} className={chosen ? 'text-accent' : 'text-muted'} />
     </button>
-    <span className={`w-fit max-w-full rounded-full px-2 py-1 text-xs font-semibold @max-[390px]:ml-7 ${statusClasses[status]}`}>{statusLabels[status]}</span>
-    <div className="flex min-h-11 items-center justify-end">
-      {action && <button type="button" onClick={action.run} className={accentLink} aria-label={`${action.label} ${mission.name}`}>{action.label}</button>}
-    </div>
   </li>
 }
 
@@ -219,12 +221,12 @@ function Journey({ statuses, expanded, selected, setSelected, toggle, award, dis
           dismissAward()
           document.getElementById(`stage-${current}`)?.focus()
         }} />}
-        <div id="stage-details" role="tabpanel" aria-labelledby={`stage-${selected}`} tabIndex={0} className="mt-5 grid items-start gap-5 rounded focus-visible:outline-2 focus-visible:outline-ink @min-[735px]:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-          <div className="@container min-w-0">
-            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3"><h3 className="text-xl font-bold text-ink">{stage.name}</h3><span className="text-muted">{stage.missions.filter((mission) => statuses[mission.id] === 'done').length} de {stage.missions.length} concluídas</span></div>
-            <ul className="rounded-lg border border-[#e1e6eb]">{stage.missions.map((mission) => <MissionRow key={mission.id} mission={mission} status={statuses[mission.id] ?? 'pending'} recommend={recommended?.id === mission.id} chosen={focusedMission?.id === mission.id} select={() => setSelection({ stage: selected, mission })} actions={actions} />)}</ul>
+        <div id="stage-details" role="tabpanel" aria-labelledby={`stage-${selected}`} tabIndex={0} className="mt-5 rounded focus-visible:outline-2 focus-visible:outline-ink">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3"><h3 className="text-xl font-bold text-ink">{stage.name}</h3><span className="text-muted">{stage.missions.filter((mission) => statuses[mission.id] === 'done').length} de {stage.missions.length} concluídas</span></div>
+          <div className="grid items-start gap-3 @min-[735px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <ul className="min-w-0 overflow-hidden rounded-lg border border-[#e1e6eb]">{stage.missions.map((mission) => <MissionRow key={mission.id} mission={mission} status={statuses[mission.id] ?? 'pending'} recommended={recommended?.id === mission.id} chosen={focusedMission?.id === mission.id} select={() => setSelection({ stage: selected, mission })} />)}</ul>
+            <MissionGuide mission={focusedMission} status={(focusedMission && statuses[focusedMission.id]) ?? 'pending'} recommended={Boolean(recommended && focusedMission?.id === recommended.id)} actions={actions} />
           </div>
-          <MissionGuide mission={focusedMission} status={(focusedMission && statuses[focusedMission.id]) ?? 'pending'} recommended={focusedMission?.id === recommended?.id} actions={actions} />
         </div>
         <p className="mt-5 flex items-start gap-2 border-t border-[#e1e6eb] pt-4 text-muted"><Icon name="info" size={17} className="mt-0.5 shrink-0" />O progresso representa a conclusão das boas práticas recomendadas, não a qualidade ou o desempenho do site.</p>
         </div>
