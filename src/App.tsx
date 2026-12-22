@@ -364,8 +364,8 @@ function JourneyCelebration({ open, dismiss }: { open: boolean; dismiss: () => v
       document.getElementById('journey-toggle')?.focus({ preventScroll: true })
     }
   }, [open])
-  return <dialog ref={modal} onCancel={(event) => { event.preventDefault(); dismiss() }} aria-labelledby="celebration-title" aria-describedby="celebration-description" className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(480px,calc(100%-2rem))] overflow-auto rounded-2xl border border-[#eadbc7] bg-white p-0 text-center text-ink shadow-[0_18px_70px_#071a3752] backdrop:bg-[#0b172b]/60">
-    <div className="relative isolate overflow-hidden rounded-2xl bg-linear-to-b from-[#fff3df] via-white to-white px-5 pt-7 pb-7 sm:px-9">
+  return <dialog ref={modal} onCancel={(event) => { event.preventDefault(); dismiss() }} aria-labelledby="celebration-title" aria-describedby="celebration-description" className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(480px,calc(100%-2rem))] overflow-auto rounded-2xl border border-[#c4dfcb] bg-white p-0 text-center text-ink shadow-[0_18px_70px_#071a3752] backdrop:bg-[#0b172b]/60">
+    <div className="relative isolate overflow-hidden rounded-2xl bg-linear-to-b from-[#eaf4ec] to-white to-65% px-5 pt-7 pb-7 sm:px-9">
       {open && <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden motion-reduce:hidden">
         {Array.from({ length: 28 }, (_, i) => <span key={i} className="absolute top-0 h-2.5 w-1.5 rounded-sm motion-safe:animate-[journey-confetti_950ms_ease-out_both]" style={{
           left: `${5 + (i * 29) % 90}%`, backgroundColor: confettiColors[i % confettiColors.length],
@@ -373,12 +373,12 @@ function JourneyCelebration({ open, dismiss }: { open: boolean; dismiss: () => v
         } as CSSProperties} />)}
       </div>}
       <button type="button" onClick={dismiss} aria-label="Fechar celebração" className="absolute top-2 right-2 grid size-11 place-items-center rounded-md text-muted hover:bg-canvas"><Icon name="close" /></button>
-      <div className="mx-auto mb-3 grid size-20 place-items-center rounded-full border border-[#ecc58f] bg-[#ffebca] text-accent"><Icon name="trophy" size={42} /></div>
-      <p className="text-5xl leading-none font-extrabold tracking-tight text-accent">100%</p>
-      <h2 id="celebration-title" className="mt-3 text-2xl font-extrabold">Jornada de Sucesso concluída!</h2>
+      <div className="mx-auto mb-3 grid size-20 place-items-center rounded-full border border-[#b7d5bd] bg-[#daeddf] text-success"><Icon name="trophy" size={42} /></div>
+      <p className="text-5xl leading-none font-extrabold tracking-tight text-success">100%</p>
+      <h2 id="celebration-title" className="mt-3 text-2xl font-extrabold text-navy">Jornada de Sucesso concluída!</h2>
       <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#eaf4ec] px-3 py-1 font-bold text-success"><Icon name="check" size={17} />5 de 5 etapas concluídas</p>
       <p id="celebration-description" className="mx-auto mt-4 max-w-[38ch] leading-6 text-muted">Parabéns! Você concluiu as boas práticas recomendadas para aproveitar melhor os recursos do seu site.</p>
-      <button type="button" ref={back} onClick={dismiss} className={`${primary} mt-5`}>Voltar à Dashboard <Icon name="arrow" size={17} /></button>
+      <button type="button" ref={back} onClick={dismiss} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-success px-5 font-bold text-white hover:bg-[#195527] focus-visible:outline-success">Voltar à Dashboard <Icon name="arrow" size={17} /></button>
     </div>
   </dialog>
 }
