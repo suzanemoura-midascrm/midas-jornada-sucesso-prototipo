@@ -1,0 +1,10 @@
+{
+  "description": "Helps real estate teams track recommended website best practices, complete guided missions, and monitor progress toward a stronger online presence.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
