@@ -110,7 +110,7 @@ function missionAction(mission: Mission, status: MissionStatus, { open, skip }: 
 
 function MissionRow({ mission, status, recommended, chosen, select }: { mission: Mission; status: MissionStatus; recommended: boolean; chosen: boolean; select: () => void }) {
   return <li className="border-b border-[#e1e6eb] last:border-b-0">
-    <button type="button" onClick={select} aria-pressed={chosen} aria-controls="mission-guide" className={`grid min-h-[62px] w-full grid-cols-[minmax(0,1fr)_6.75rem_1rem] items-center gap-1.5 px-2.5 py-2 text-left text-ink focus-visible:-outline-offset-2 sm:gap-2 sm:px-3 ${chosen ? 'bg-[#fff5e6] hover:bg-[#fff0da]' : 'bg-white hover:bg-[#f4f7f9]'}`}>
+    <button type="button" onClick={select} aria-pressed={chosen} aria-controls="mission-guide" className={`grid min-h-[62px] w-full grid-cols-[minmax(0,1fr)_6.75rem_1rem] items-center gap-1.5 px-2.5 py-2 text-left text-ink focus-visible:-outline-offset-2 @max-[255px]/missions:grid-cols-[minmax(0,1fr)_1rem] sm:gap-2 sm:px-3 ${chosen ? 'bg-[#fff5e6] hover:bg-[#fff0da]' : 'bg-white hover:bg-[#f4f7f9]'}`}>
       <span className="flex min-w-0 items-center gap-2">
         <span className={`grid size-4 shrink-0 place-items-center rounded-full border ${status === 'done' ? 'border-success bg-success text-white' : status === 'active' ? 'border-accent bg-[#fff0da] text-accent' : 'border-[#81909d] bg-[#a2aebb] text-ink'}`} aria-hidden="true">
           {status === 'done' ? <Icon name="check" size={11} /> : status === 'active' ? <span className="size-1.5 rounded-full bg-amber-midas" /> : resolved(status) ? <span className="h-px w-1.5 bg-current" /> : null}
@@ -120,8 +120,8 @@ function MissionRow({ mission, status, recommended, chosen, select }: { mission:
           {chosen && recommended && mission.demo && <span className="mt-1 block text-xs font-semibold text-accent">Prioridade</span>}
         </span>
       </span>
-      <span className={`justify-self-end whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold ${statusClasses[status]}`}>{statusLabels[status]}</span>
-      <Icon name="right" size={15} className={chosen ? 'text-accent' : 'text-muted'} />
+      <span className={`justify-self-end whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold @max-[255px]/missions:col-start-1 @max-[255px]/missions:row-start-2 @max-[255px]/missions:ml-6 @max-[255px]/missions:justify-self-start ${statusClasses[status]}`}>{statusLabels[status]}</span>
+      <Icon name="right" size={15} className={`@max-[255px]/missions:col-start-2 @max-[255px]/missions:row-span-2 @max-[255px]/missions:row-start-1 ${chosen ? 'text-accent' : 'text-muted'}`} />
     </button>
   </li>
 }
@@ -170,7 +170,7 @@ function Journey({ statuses, expanded, selected, setSelected, toggle, award, dis
     setSelected(index)
   }
   return (
-    <section aria-labelledby="journey-title" className="@container rounded-lg border border-[#c6cfd7] bg-white">
+    <section aria-labelledby="journey-title" className="@container me-[calc(var(--floating-control-inset)+var(--floating-control-size)+.75rem-var(--dashboard-inline-padding))] rounded-lg border border-[#c6cfd7] bg-white">
       <div className="relative grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-3 gap-y-3 px-4 py-4 @min-[525px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_2.75rem] @min-[765px]:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem] @min-[765px]:gap-x-5 @min-[765px]:px-5">
         <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3.5 @min-[525px]:col-span-2 @min-[765px]:col-span-1">
           <span className={`grid size-12 shrink-0 place-items-center rounded-lg ${finished ? 'bg-[#eaf4ec] text-success' : 'bg-[#fff1dd] text-accent'}`}><Icon name="trophy" size={28} /></span>
@@ -227,7 +227,7 @@ function Journey({ statuses, expanded, selected, setSelected, toggle, award, dis
         <div id="stage-details" role="tabpanel" aria-labelledby={`stage-${selected}`} tabIndex={0} className="mt-5 rounded focus-visible:outline-2 focus-visible:outline-ink">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3"><h3 className="text-xl font-bold text-ink">{stage.name}</h3><span className="text-muted">{stage.missions.filter((mission) => statuses[mission.id] === 'done').length} de {stage.missions.length} concluídas</span></div>
           <div className="grid items-start gap-3 @min-[735px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <ul className="min-w-0 overflow-hidden rounded-lg border border-[#e1e6eb]">{stage.missions.map((mission) => <MissionRow key={mission.id} mission={mission} status={statuses[mission.id] ?? 'pending'} recommended={recommended?.id === mission.id} chosen={focusedMission?.id === mission.id} select={() => setSelection({ stage: selected, mission })} />)}</ul>
+            <ul className="@container/missions min-w-0 overflow-hidden rounded-lg border border-[#e1e6eb]">{stage.missions.map((mission) => <MissionRow key={mission.id} mission={mission} status={statuses[mission.id] ?? 'pending'} recommended={recommended?.id === mission.id} chosen={focusedMission?.id === mission.id} select={() => setSelection({ stage: selected, mission })} />)}</ul>
             <MissionGuide mission={focusedMission} status={(focusedMission && statuses[focusedMission.id]) ?? 'pending'} recommended={Boolean(recommended && focusedMission?.id === recommended.id)} actions={actions} />
           </div>
         </div>
@@ -340,25 +340,30 @@ const simulations = [
 ] as const
 type Simulation = typeof simulations[number]['id']
 
-function DemoControls({ demo, change, simulate, finished }: { demo: Demo; change: (next: Demo) => void; simulate: (scope: Simulation) => void; finished: boolean }) {
+function DemoControls({ demo, change, simulate, progress }: { demo: Demo; change: (next: Demo) => void; simulate: (scope: Simulation) => void; progress: number }) {
+  const showingLiveProgress = progress !== progressOf(fixture(demo))
   return <aside aria-label="Controles exclusivos do protótipo" className="flex max-w-full flex-wrap items-center gap-x-2 rounded-md border border-dashed border-[#a8b6c3] bg-[#f7f9fb] pl-2.5">
     <label htmlFor="demo" className="flex items-center gap-1.5 font-semibold text-muted"><Icon name="lab" size={16} />Protótipo</label>
-    <select id="demo" value={demo} onChange={(event) => {
-      const simulation = simulations.find(({ id }) => id === event.target.value)
+    <select id="demo" value={showingLiveProgress ? 'live-progress' : demo} onChange={(event) => {
+      const value = event.target.value
+      const simulation = simulations.find(({ id }) => id === value)
+      const scenario = demoOptions.find(({ id }) => id === value)
       if (simulation) simulate(simulation.id)
-      else change(event.target.value as Demo)
+      else if (scenario) change(scenario.id)
     }} className="min-h-11 min-w-0 max-w-full rounded-md bg-transparent px-1 font-medium text-ink" aria-label="Cenário do protótipo">
+      {showingLiveProgress && <option value="live-progress" disabled>Progresso atual · {progress}%</option>}
       <optgroup label="Cenários iniciais">{demoOptions.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</optgroup>
-      <optgroup label="Simular conquistas" disabled={finished}>{simulations.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</optgroup>
+      <optgroup label="Simular conquistas" disabled={progress === 100}>{simulations.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}</optgroup>
     </select>
     <IconButton label="Reiniciar demonstração" icon="refresh" action={() => change('first')} />
   </aside>
 }
 
 const confettiColors = ['#ff9518', '#236c34', '#163b5b', '#f0be68']
-function JourneyCelebration({ open, dismiss }: { open: boolean; dismiss: () => void }) {
+function JourneyCelebration({ open, dismiss, returnToDashboard }: { open: boolean; dismiss: () => void; returnToDashboard: () => void }) {
   const modal = useRef<HTMLDialogElement>(null)
   const back = useRef<HTMLButtonElement>(null)
+  const restoreDashboardTop = useRef(false)
   useEffect(() => {
     const dialog = modal.current
     if (open && dialog && !dialog.open) {
@@ -367,6 +372,10 @@ function JourneyCelebration({ open, dismiss }: { open: boolean; dismiss: () => v
     } else if (!open && dialog?.open) {
       dialog.close()
       document.getElementById('journey-toggle')?.focus({ preventScroll: true })
+      if (restoreDashboardTop.current) {
+        window.scrollTo(0, 0)
+        restoreDashboardTop.current = false
+      }
     }
   }, [open])
   return <dialog ref={modal} onCancel={(event) => { event.preventDefault(); dismiss() }} aria-labelledby="celebration-title" aria-describedby="celebration-description" className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(480px,calc(100%-2rem))] overflow-auto rounded-2xl border border-[#c4dfcb] bg-white p-0 text-center text-ink shadow-[0_18px_70px_#071a3752] backdrop:bg-[#0b172b]/60">
@@ -383,7 +392,10 @@ function JourneyCelebration({ open, dismiss }: { open: boolean; dismiss: () => v
       <h2 id="celebration-title" className="mt-3 text-2xl font-extrabold text-navy">Jornada de Sucesso concluída!</h2>
       <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#eaf4ec] px-3 py-1 font-bold text-success"><Icon name="check" size={17} />5 de 5 etapas concluídas</p>
       <p id="celebration-description" className="mx-auto mt-4 max-w-[38ch] leading-6 text-muted">Parabéns! Você concluiu as boas práticas recomendadas para aproveitar melhor os recursos do seu site.</p>
-      <button type="button" ref={back} onClick={dismiss} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-success px-5 font-bold text-white hover:bg-[#195527] focus-visible:outline-success">Voltar à Dashboard <Icon name="arrow" size={17} /></button>
+      <button type="button" ref={back} onClick={() => {
+        restoreDashboardTop.current = true
+        returnToDashboard()
+      }} className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-success px-5 font-bold text-white hover:bg-[#195527] focus-visible:outline-success">Voltar à Dashboard <Icon name="arrow" size={17} /></button>
     </div>
   </dialog>
 }
@@ -541,7 +553,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="min-h-dvh [--floating-control-inset:1.5rem] [--floating-control-size:3.5rem] lg:grid lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[248px_minmax(0,1fr)]">
       {menuOpen && <button onClick={() => setMenuOpen(false)} type="button" aria-label="Fechar menu administrativo" className="fixed inset-0 z-20 bg-navy/45 lg:hidden" />}
       <Sidebar open={menuOpen} close={() => setMenuOpen(false)} navigate={navigate} page={page} />
       <div className="min-w-0">
@@ -556,14 +568,14 @@ export default function App() {
             <button type="button" onClick={() => note('Suzane — perfil demonstrativo.')} className="ml-1 flex min-h-11 items-center gap-1.5 rounded-md px-1 text-ink hover:bg-canvas sm:ml-2 sm:px-2" aria-label="Perfil de Suzane"><span className="grid size-8 place-items-center rounded-full border border-[#e9b580] text-accent"><Icon name="user" size={16} /></span><span className="hidden sm:inline">Suzane</span><Icon name="chevron" size={14} /></button>
           </div>
         </header>
-        <main className="px-4 pt-6 pb-12 sm:px-6 sm:pt-8 xl:px-7">
+        <main className="px-(--dashboard-inline-padding) pt-6 pb-12 [--dashboard-inline-padding:1rem] sm:pt-8 sm:[--dashboard-inline-padding:1.5rem] xl:[--dashboard-inline-padding:1.75rem]">
           <div className="mb-3 text-sm font-medium text-muted">{page === 'dashboard' ? 'Página Inicial' : 'Página Inicial / Dashboard'}</div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-1 sm:gap-2">
               <h1 ref={heading} tabIndex={-1} className="mr-1 text-[30px] leading-tight font-extrabold tracking-[-.025em] text-ink sm:mr-2">{title}</h1>
               {page === 'dashboard' && <><IconButton label="Ajuda da Dashboard" icon="help" action={() => note('Selecione o cabeçalho da Jornada de Sucesso para explorar as etapas e missões recomendadas.')} /><IconButton label="Informações do painel" icon="copy" action={() => note('Dashboard demonstrativa · Site 999930 — INFOIDEIAS.')} /></>}
             </div>
-            {page === 'dashboard' && <DemoControls demo={demo} change={chooseDemo} simulate={simulate} finished={currentStage(statuses) === -1} />}
+            {page === 'dashboard' && <DemoControls demo={demo} change={chooseDemo} simulate={simulate} progress={progressOf(statuses)} />}
           </div>
           <div role="status" aria-live="polite">
             {notice && <div className="mb-3 flex items-center gap-2 rounded-md border border-[#cad7e1] bg-[#eaf1f6] px-3 text-ink">
@@ -573,7 +585,7 @@ export default function App() {
           {content}
         </main>
       </div>
-      <button type="button" aria-label="WhatsApp" title="WhatsApp" onClick={() => { note('WhatsApp: atendimento externo desativado no protótipo.'); window.scrollTo(0, 0) }} className="fixed right-6 bottom-6 z-10 grid size-14 place-items-center rounded-full bg-[#239e18] text-white shadow-[0_4px_12px_#0a231a39] hover:bg-[#198013]"><Icon name="whatsapp" size={26} /></button>
+      <button type="button" aria-label="WhatsApp" title="WhatsApp" onClick={() => { note('WhatsApp: atendimento externo desativado no protótipo.'); window.scrollTo(0, 0) }} className="fixed right-(--floating-control-inset) bottom-(--floating-control-inset) z-10 grid size-(--floating-control-size) place-items-center rounded-full bg-[#239e18] text-white shadow-[0_4px_12px_#0a231a39] hover:bg-[#198013]"><Icon name="whatsapp" size={26} /></button>
       <Intro open={intro} dismiss={dismiss} />
       <div className="fixed right-4 bottom-24 left-4 z-20 flex justify-end sm:left-auto sm:right-6">
         <div role="status" aria-live="polite">
@@ -584,7 +596,11 @@ export default function App() {
           </div>}
         </div>
       </div>
-      <JourneyCelebration open={celebrating} dismiss={() => setCelebrating(false)} />
+      <JourneyCelebration open={celebrating} dismiss={() => setCelebrating(false)} returnToDashboard={() => {
+        setCelebrating(false)
+        setExpanded(false)
+        goTo('dashboard', 'journey')
+      }} />
     </div>
   )
 }
